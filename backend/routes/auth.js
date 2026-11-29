@@ -9,7 +9,7 @@ const { normalizeBlockReason, blockedAccountMessage, describeBlockReason } = req
 const { saveValidId, attachIdentity, removeValidId, loadIdImage, IDENTITY_COLUMNS, isMissingColumnError } = require('../utils/identityStore');
 const { saveProfilePhoto, loadProfilePhoto, removeProfilePhoto } = require('../utils/profilePhotoStore');
 const { verifyIdImage, compareNames, cleanDisplayName } = require('../utils/idScanner');
-const { compareFaces } = require('../utils/faceMatcher');
+const { compareFaces, findIdRotation } = require('../utils/faceMatcher');
 const { logActivity } = require('../utils/activityLogger');
 const {
   getContacts: getEmergencyContacts,
@@ -836,6 +836,15 @@ router.delete('/users/:id', async (req, res) => {
   } catch (err) {
     return res.status(500).json({ message: 'Server error.' });
   }
+});
+
+// POST /api/auth/orient-id — how far to turn an ID photo so it stands upright
+router.post('/orient-id', async (req, res) => {
+  const { image } = req.body || {};
+  if (!image) {
+    return res.status(400).json({ rotation: 0, message: 'image is required.' });
+  }
+  return res.json({ rotation: await findIdRotation(image) });
 });
 
 // POST /api/auth/scan-id

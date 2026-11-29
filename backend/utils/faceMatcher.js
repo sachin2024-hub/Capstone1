@@ -119,6 +119,49 @@ async function findIdFaces(engine, picture) {
 const area = (face) => face.detection.box.width * face.detection.box.height;
 const largestFirst = (faces) => [...faces].sort((a, b) => area(b) - area(a));
 
+const centre = (points) => ({
+  x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
+  y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
+});
+
+/** Eyes roughly level and above the mouth, i.e. the face is not sideways or upside down */
+function isUpright({ landmarks }) {
+  const left = centre(landmarks.getLeftEye());
+  const right = centre(landmarks.getRightEye());
+  const mouth = centre(landmarks.getMouth());
+  return right.x - left.x > Math.abs(right.y - left.y) && mouth.y > (left.y + right.y) / 2;
+}
+
+/** Tries all four orientations and keeps the one where the face is upright and clearest */
+async function runRotationCheck(idImage) {
+  try {
+    const { tf, faceapi } = await loadEngine();
+    let picture = decodeImage(idImage);
+    let best = { rotation: 0, score: 0 };
+    for (let turn = 0; turn < 4; turn++) {
+      if (turn) picture = rotate(picture);
+      const tensor = tf.tensor3d(picture.rgb, [picture.height, picture.width, 3], 'int32');
+      let faces;
+      try {
+        faces = await faceapi
+          .detectAllFaces(tensor, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.3 }))
+          .withFaceLandmarks();
+      } finally {
+        tensor.dispose();
+      }
+      for (const face of faces) {
+        if (isUpright(face) && face.detection.score > best.score) {
+          best = { rotation: turn * 90, score: face.detection.score };
+        }
+      }
+    }
+    return best.rotation;
+  } catch (err) {
+    console.warn('[face] rotation check failed:', err.message);
+    return 0;
+  }
+}
+
 function result(match, reason, message, distance = null) {
   return { match, reason, message, distance };
 }
@@ -167,4 +210,14 @@ function compareFaces(idImage, selfieImage) {
   return job;
 }
 
-module.exports = { compareFaces, warmUp, MATCH_THRESHOLD };
+/**
+ * Degrees (clockwise: 0, 90, 180 or 270) the ID photo must be turned to stand upright.
+ * Returns 0 when no face can be found. Never throws.
+ */
+function findIdRotation(idImage) {
+  const job = queue.then(() => runRotationCheck(idImage));
+  queue = job.catch(() => {});
+  return job;
+}
+
+module.exports = { compareFaces, findIdRotation, warmUp, MATCH_THRESHOLD };
