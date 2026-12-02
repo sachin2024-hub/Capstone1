@@ -1,4 +1,4 @@
-# Run once to auto-start RapidRescue backend + tunnel when Windows logs in.
+# Run once to auto-start CDRRMO backend + tunnel when Windows logs in.
 
 # Right-click → Run with PowerShell (as your user account)
 
@@ -8,7 +8,7 @@ $BackendDir = Split-Path -Parent $PSScriptRoot
 
 $HiddenLauncher = Join-Path $PSScriptRoot "run-hidden.vbs"
 
-$TaskName = "RapidRescue-AutoStart"
+$TaskName = "CDRRMO-AutoStart"
 
 
 
@@ -80,7 +80,7 @@ Register-ScheduledTask `
 
   -Settings $settings `
 
-  -Description "Auto-start RapidRescue backend and Cloudflare tunnel on login (hidden)" `
+  -Description "Auto-start CDRRMO backend and Cloudflare tunnel on login (hidden)" `
 
   -Force | Out-Null
 
@@ -88,13 +88,13 @@ Register-ScheduledTask `
 
 Write-Host ""
 
-Write-Host "Done! RapidRescue starts in the BACKGROUND when you log in (no CMD window)." -ForegroundColor Green
+Write-Host "Done! CDRRMO starts in the BACKGROUND when you log in (no CMD window)." -ForegroundColor Green
 
 Write-Host ""
 
 Write-Host "Manual start anytime:" -ForegroundColor Yellow
 
-Write-Host "  Double-click START-RAPIDRESCUE.bat" -ForegroundColor White
+Write-Host "  Double-click START-CDRRMO.bat" -ForegroundColor White
 
 Write-Host ""
 

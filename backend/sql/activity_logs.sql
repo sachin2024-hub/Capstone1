@@ -1,5 +1,5 @@
 -- Optional: run in Supabase SQL Editor if you later want logs in the database.
--- RapidRescue currently stores activity logs locally in backend/data/activity-logs.json
+-- CDRRMO currently stores activity logs locally in backend/data/activity-logs.json
 -- so the dashboard works even without this table.
 
 create table if not exists public.activity_logs (

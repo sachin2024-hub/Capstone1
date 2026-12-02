@@ -1,6 +1,6 @@
 /**
  * Supabase-js compatible query client backed by local PostgreSQL (pg).
- * Supports the subset of .from().select/insert/update/delete used by RapidRescue.
+ * Supports the subset of .from().select/insert/update/delete used by CDRRMO.
  */
 const { Pool } = require('pg');
 
@@ -132,7 +132,7 @@ async function loadForeignKeys(client) {
       AND tc.table_schema = 'public'
   `);
 
-  // Manual fallbacks for common RapidRescue relations if catalog is incomplete
+  // Manual fallbacks for common CDRRMO relations if catalog is incomplete
   const extras = [
     { from_table: 'incidents', from_column: 'user_id', to_table: 'users', to_column: 'user_id' },
     { from_table: 'locations', from_column: 'incident_id', to_table: 'incidents', to_column: 'incident_id' },

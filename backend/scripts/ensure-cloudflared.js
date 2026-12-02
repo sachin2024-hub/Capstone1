@@ -15,7 +15,7 @@ function download(url, dest, redirects = 0) {
     }
 
     https
-      .get(url, { headers: { 'User-Agent': 'RapidRescue' } }, (res) => {
+      .get(url, { headers: { 'User-Agent': 'CDRRMO' } }, (res) => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
           res.resume();
           download(res.headers.location, dest, redirects + 1).then(resolve, reject);

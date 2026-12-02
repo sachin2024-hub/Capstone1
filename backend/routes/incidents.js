@@ -397,12 +397,35 @@ router.patch('/:id/status', async (req, res) => {
   try {
     const { data: existing, error: existingErr } = await supabase
       .from('incidents')
-      .select('incident_status, incident_description')
+      .select('incident_status, incident_description, incident_type')
       .eq('incident_id', incidentId)
       .single();
 
     if (existingErr || !existing) {
       return res.status(404).json({ message: 'Incident not found.' });
+    }
+
+    // A dispatched / arrived / resolved accident must have an assigned vehicle (unit), so the
+    // record always shows which ambulance responded. Fire/Crime and out-of-area requests are
+    // referred instead of dispatched, so they are exempt.
+    const NEEDS_UNIT = ['Dispatch', 'In Progress', 'En Route', 'Arrived', 'Resolved'];
+    if (
+      NEEDS_UNIT.includes(incident_status) &&
+      !isReferralOnlyType(existing.incident_type) &&
+      !OUTSIDE_FLOW.includes(existing.incident_status)
+    ) {
+      const { data: assigned, error: assignedErr } = await supabase
+        .from('dispatch')
+        .select('dispatch_id')
+        .eq('incident_id', incidentId)
+        .limit(1);
+      if (assignedErr) return res.status(500).json({ message: assignedErr.message });
+      if (!assigned || assigned.length === 0) {
+        return res.status(400).json({
+          message: 'Assign a vehicle / responder to this accident first. It cannot be set to ' +
+            `${incident_status} without an assigned unit.`,
+        });
+      }
     }
 
     if (!canMoveStatus(existing.incident_status, incident_status)) {

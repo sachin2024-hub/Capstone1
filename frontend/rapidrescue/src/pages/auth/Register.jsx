@@ -74,9 +74,9 @@ export default function Register() {
       <div className={styles.leftPanel}>
         <div className={styles.brandBox}>
           <div className={styles.brandLogoWrap}>
-            <img src={APP_IMAGES.logo} alt="RapidRescue" className={styles.brandLogoImg} />
+            <img src={APP_IMAGES.logo} alt="CDRRMO" className={styles.brandLogoImg} />
           </div>
-          <h1 className={styles.brandName}>RapidRescue</h1>
+          <h1 className={styles.brandName}>CDRRMO</h1>
           <p className={styles.brandTagline}>Admin Control Panel</p>
           <p className={styles.brandCity}><Icon name="location_on" size={14} /> Cabadbaran City, Agusan del Norte</p>
 

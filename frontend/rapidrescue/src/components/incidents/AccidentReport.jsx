@@ -640,7 +640,7 @@ function ChartCard({ title, note, children, wide = false, className = '' }) {
     if (!cardRef.current || busy) return;
     setBusy(true);
     try {
-      await downloadNodeAsPng(cardRef.current, `rapidrescue-${slugify(title)}-${fileStamp()}.png`);
+      await downloadNodeAsPng(cardRef.current, `cdrrmo-${slugify(title)}-${fileStamp()}.png`);
     } catch (err) {
       console.error('Chart image download failed:', err);
       window.alert('Could not download chart image. Please try again.');
@@ -891,7 +891,7 @@ export default function AccidentReport({
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(toSheet('Top Locations', locationItems)), 'Locations');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(toSheet('Time Series', trendItems)), 'Time Series');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(recordRows), 'Records');
-      XLSX.writeFile(wb, `rapidrescue-analytics-${slugify(periodLabel)}-${fileStamp()}.xlsx`);
+      XLSX.writeFile(wb, `cdrrmo-analytics-${slugify(periodLabel)}-${fileStamp()}.xlsx`);
     } catch (err) {
       console.error('Excel export failed:', err);
       window.alert('Could not export Excel file. Please try again.');

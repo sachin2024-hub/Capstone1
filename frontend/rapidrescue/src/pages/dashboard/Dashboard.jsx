@@ -2363,7 +2363,7 @@ export default function Dashboard() {
   const handleLogout = () => {
     setConfirmModal({
       title: 'Log out?',
-      message: 'Are you sure you want to log out of RapidRescue?',
+      message: 'Are you sure you want to log out of CDRRMO?',
       confirmLabel: 'Log Out',
       variant: 'logout',
       onConfirm: async () => {
@@ -3131,7 +3131,7 @@ export default function Dashboard() {
           </div>
           {sidebarOpen && (
             <div className={styles.sidebarBrand}>
-              <span className={styles.sidebarAppName}>RapidRescue</span>
+              <span className={styles.sidebarAppName}>CDRRMO</span>
               <span className={styles.sidebarTagline}>Emergency Dispatch</span>
             </div>
           )}
@@ -3814,7 +3814,7 @@ export default function Dashboard() {
                   ['Role', adminRole],
                 ]}
                 systemRows={[
-                  ['App', 'RapidRescue Admin'],
+                  ['App', 'CDRRMO Admin'],
                   ['Version', '1.0.0'],
                   ['City', 'Cabadbaran City, Agusan del Norte'],
                   ['Agency', 'DRRMO'],

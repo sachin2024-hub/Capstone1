@@ -88,7 +88,12 @@ export default function IncidentStatusModal({ incident, responders = [], users =
   const isClosed =
     ['Cancelled', 'Resolved', 'Completed', 'Archived'].includes(currentStatus) ||
     ['Cancelled', 'Resolved', 'Completed', 'Archived'].includes(status);
-  const showAssignUnit = !referralOnly && !isOutside && !isClosed;
+  // The unit picker stays visible when "Resolved" is chosen on an accident that still has no
+  // vehicle, so a unit must be assigned before it can be resolved. Only Cancelled / already-closed
+  // accidents (and referral-only or out-of-area ones) skip it.
+  const alreadyClosed = ['Cancelled', 'Resolved', 'Completed', 'Archived'].includes(currentStatus);
+  const showAssignUnit =
+    !referralOnly && !isOutside && !alreadyClosed && !['Cancelled', 'Archived', 'Completed'].includes(status);
   const availableResponders = (responders || []).filter((r) => {
     const isCurrent = assignedResponderId && Number(r.responder_id) === Number(assignedResponderId);
     if (isCurrent) return true;

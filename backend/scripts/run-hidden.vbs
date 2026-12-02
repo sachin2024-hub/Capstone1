@@ -1,4 +1,4 @@
-' Runs RapidRescue backend + tunnel in the background (no CMD window)
+' Runs CDRRMO backend + tunnel in the background (no CMD window)
 Dim fso, shell, scriptDir, backendDir, nodeExe
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set shell = CreateObject("WScript.Shell")

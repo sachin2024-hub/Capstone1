@@ -17,7 +17,7 @@ const SELFIE_MANY_FACES_MSG =
 const MISMATCH_MSG =
   'Your face does not match the photo on the ID. Retake your selfie in good light, or use your own ID.';
 const UNAVAILABLE_MSG =
-  'Face check is not available. Restart the RapidRescue backend and try again.';
+  'Face check is not available. Restart the CDRRMO backend and try again.';
 
 let enginePromise = null;
 let queue = Promise.resolve();

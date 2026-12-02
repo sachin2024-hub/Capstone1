@@ -16,7 +16,7 @@ function log(msg) {
 function allowFirewallPort() {
   try {
     execSync(
-      'netsh advfirewall firewall add rule name="RapidRescue API" dir=in action=allow protocol=TCP localport=5000',
+      'netsh advfirewall firewall add rule name="CDRRMO API" dir=in action=allow protocol=TCP localport=5000',
       { stdio: 'ignore' }
     );
     log('Firewall: port 5000 opened for mobile devices.');
@@ -29,7 +29,7 @@ const localIp = getLocalIp() || '192.168.1.11';
 updateMobileApi({ localIp, connectionMode: 'local' });
 writeConnectionInfo({ localIp });
 
-log('RapidRescue — backend only (same WiFi mode)');
+log('CDRRMO — backend only (same WiFi mode)');
 log(`Local IP: ${localIp}`);
 log(`Backend:  http://localhost:${PORT}`);
 log(`Mobile:   http://${localIp}:${PORT}/api/health`);

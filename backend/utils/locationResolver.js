@@ -11,7 +11,7 @@ async function fetchNominatim(lat, lng) {
       `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}` +
       '&format=json&addressdetails=1&zoom=18';
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'RapidRescue-Backend/1.0' },
+      headers: { 'User-Agent': 'CDRRMO-Backend/1.0' },
     });
     if (!res.ok) return null;
     return await res.json();

@@ -1,5 +1,5 @@
 -- Admin response message shown to the reporter on the mobile app.
--- Additive and safe to re-run. Run once in pgAdmin (Query Tool) on the RapidRescue database.
+-- Additive and safe to re-run. Run once in pgAdmin (Query Tool) on the CDRRMO database.
 --
 -- admin_response    : short message the CDRRMO admin sends with a status update
 -- admin_response_at : when that message was last set

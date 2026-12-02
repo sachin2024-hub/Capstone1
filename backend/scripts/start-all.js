@@ -146,7 +146,7 @@ async function main() {
   updateMobileApi({ localIp: ip, connectionMode: 'tunnel' });
   writeConnectionInfo({ localIp: ip });
 
-  log('RapidRescue — starting backend + public tunnel');
+  log('CDRRMO — starting backend + public tunnel');
   log('Goal: any cellphone can log in (not same-WiFi only).');
   if (localIp) log(`Local IP detected: ${localIp}`);
 

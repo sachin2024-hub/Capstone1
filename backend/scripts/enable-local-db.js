@@ -1,5 +1,5 @@
 /**
- * Enable local Postgres for RapidRescue.
+ * Enable local Postgres for CDRRMO.
  * Usage:
  *   node scripts/enable-local-db.js YOUR_LOCAL_POSTGRES_PASSWORD
  *

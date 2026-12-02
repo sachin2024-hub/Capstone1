@@ -863,7 +863,7 @@ async function verifyIdImage(image, options = {}) {
     Tesseract = require('tesseract.js');
   } catch {
     return failResult({
-      message: 'ID scanner is not available. Restart the RapidRescue backend and try again.',
+      message: 'ID scanner is not available. Restart the CDRRMO backend and try again.',
     });
   }
 

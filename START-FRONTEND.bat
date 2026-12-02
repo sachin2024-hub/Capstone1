@@ -1,11 +1,11 @@
 @echo off
-title RapidRescue Frontend (Dashboard)
+title CDRRMO Frontend (Dashboard)
 cd /d "%~dp0frontend\rapidrescue"
 echo.
-echo  RapidRescue - Starting the admin dashboard...
+echo  CDRRMO - Starting the admin dashboard...
 echo  Keep this window open while using the dashboard.
 echo  The browser opens by itself. To stop, press Ctrl+C.
-echo  The backend must also be running (START-RAPIDRESCUE.bat).
+echo  The backend must also be running (START-CDRRMO.bat).
 echo.
 if not exist "node_modules\" (
     echo  First run: installing packages, please wait...

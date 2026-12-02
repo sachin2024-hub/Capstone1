@@ -17,7 +17,7 @@ const BLOCK_REASONS = [
   {
     id: 'rules',
     label: 'Violation of system rules',
-    detail: 'Dili mosunod sa terms/rules sa paggamit sa RapidRescue.',
+    detail: 'Dili mosunod sa terms/rules sa paggamit sa CDRRMO.',
   },
   {
     id: 'abusive',

@@ -1,5 +1,5 @@
 -- Offline SOS queue support: idempotent SOS submission.
--- Additive and safe to re-run. Run once in pgAdmin (Query Tool) on the RapidRescue database.
+-- Additive and safe to re-run. Run once in pgAdmin (Query Tool) on the CDRRMO database.
 --
 -- client_request_id : key generated on the phone; the same key is re-sent on every retry
 -- client_created_at : when the user actually pressed HELP (device clock, validated by the API)

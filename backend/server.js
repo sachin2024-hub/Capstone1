@@ -59,7 +59,7 @@ app.use('/uploads/incident-photos', express.static(path.join(__dirname, 'data', 
 app.use('/uploads/valid-ids', express.static(path.join(__dirname, 'data', 'valid-ids')));
 
 app.get('/', (req, res) => {
-  res.json({ message: 'RapidRescue API is running.' });
+  res.json({ message: 'CDRRMO API is running.' });
 });
 
 app.get('/api/health', (req, res) => {
@@ -70,7 +70,7 @@ app.get('/api/health', (req, res) => {
   }
   res.json({
     ok: true,
-    service: 'RapidRescue API',
+    service: 'CDRRMO API',
     localIp: liveIp || info.localIp || null,
     tunnelUrl: info.tunnelUrl || null,
   });
@@ -96,7 +96,7 @@ const PORT = process.env.PORT || 5000;
 const server = app.listen(PORT, '0.0.0.0', () => {
   const ip = getLocalIp();
   if (ip) writeConnectionInfo({ localIp: ip });
-  console.log(`✅ RapidRescue server running on http://localhost:${PORT}`);
+  console.log(`✅ CDRRMO server running on http://localhost:${PORT}`);
   // Load the ID-scan OCR engine now so the first ID scan isn't slow
   require('./utils/idScanner').warmUp();
   require('./utils/faceMatcher').warmUp();

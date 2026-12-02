@@ -3,7 +3,7 @@
 //   npm test
 //   TEST_DATABASE_URL=postgres://user:pass@localhost:5432/rapidrescue_test npm test
 //
-// The integration tests need a SEPARATE database that already has the RapidRescue schema and
+// The integration tests need a SEPARATE database that already has the CDRRMO schema and
 // backend/sql/sos_idempotency.sql applied, and at least one row in `users`. They never touch
 // the DATABASE_URL in .env.
 const test = require('node:test');
