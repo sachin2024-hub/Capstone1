@@ -790,6 +790,51 @@ function preprocessForOcr(buffer) {
   }
 }
 
+/**
+ * Shrinks a photo to `targetWidth` by averaging pixels. When the card is held close to the
+ * camera the letters become too large for OCR to read reliably; a smaller copy fixes that.
+ * Returns null when the photo is already about that small.
+ */
+function shrinkForOcr(buffer, targetWidth) {
+  if (!jpeg) return null;
+  try {
+    const { width: w, height: h, data } = jpeg.decode(buffer, { useTArray: true, maxMemoryUsageInMB: 128 });
+    if (!w || !h || w <= targetWidth * 1.15) return null;
+
+    const k = w / targetWidth;
+    const nh = Math.round(h / k);
+    const out = Buffer.alloc(targetWidth * nh * 4);
+    for (let y = 0; y < nh; y++) {
+      const y0 = Math.floor(y * k);
+      const y1 = Math.min(h, Math.ceil((y + 1) * k));
+      for (let x = 0; x < targetWidth; x++) {
+        const x0 = Math.floor(x * k);
+        const x1 = Math.min(w, Math.ceil((x + 1) * k));
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        for (let sy = y0; sy < y1; sy++) {
+          for (let sx = x0; sx < x1; sx++) {
+            const i = (sy * w + sx) * 4;
+            r += data[i];
+            g += data[i + 1];
+            b += data[i + 2];
+          }
+        }
+        const n = (y1 - y0) * (x1 - x0);
+        const o = (y * targetWidth + x) * 4;
+        out[o] = r / n;
+        out[o + 1] = g / n;
+        out[o + 2] = b / n;
+        out[o + 3] = 255;
+      }
+    }
+    return jpeg.encode({ data: out, width: targetWidth, height: nh }, 92).data;
+  } catch {
+    return null;
+  }
+}
+
 // One shared Tesseract worker: loading the engine costs seconds, so do it once, not per scan.
 let sharedWorker = null;
 let ocrQueue = Promise.resolve();
@@ -815,7 +860,8 @@ function warmUp() {
 
 /**
  * Multi-pass OCR on a shared worker. Pass 1 reads the photo as taken (usually enough).
- * Only if `isEnough(text)` is still false do we try an enhanced copy / other modes.
+ * Only if `isEnough(text)` is still false do we try smaller copies (for close-up shots),
+ * an enhanced copy and other modes.
  * Text from all passes is combined so label/value fragments from any pass are kept.
  */
 function runOcr(Tesseract, buffer, isEnough) {
@@ -824,13 +870,24 @@ function runOcr(Tesseract, buffer, isEnough) {
     const texts = [];
     let confidence = 0;
     let enhanced; // built lazily — skipped entirely when pass 1 succeeds
+    let medium;
+    let small;
 
     const passes = [
       () => ({ img: buffer, psm: '3' }),
       () => {
+        medium = shrinkForOcr(buffer, 1100);
+        return medium ? { img: medium, psm: '3' } : null;
+      },
+      () => {
+        small = shrinkForOcr(buffer, 800);
+        return small ? { img: small, psm: '3' } : null;
+      },
+      () => {
         if (enhanced === undefined) enhanced = preprocessForOcr(buffer);
         return enhanced ? { img: enhanced, psm: '6' } : null;
       },
+      () => (small ? { img: small, psm: '11' } : null),
       () => (enhanced ? { img: enhanced, psm: '11' } : null),
       () => ({ img: buffer, psm: '11' }),
     ];
@@ -996,6 +1053,8 @@ const NAME_MISMATCH_MSG =
   'Full name does not match the captured ID. Please check your name and try again.';
 const NAME_UNREADABLE_MSG =
   'Unable to read the name on your ID. Please capture a clearer image of your ID.';
+const NAME_PARTLY_READ_MSG =
+  'Only part of the name on your ID could be read. Move the phone a little farther until the whole ID is sharp, then try again.';
 
 const NAME_SUFFIXES = new Set(['jr', 'sr', 'ii', 'iii', 'iv']);
 
@@ -1053,6 +1112,11 @@ function compareNames(entered, extractedName, ocrText) {
   // Label order is often scrambled by OCR: accept if the name words appear in the ID text
   if (covers(ocrTokens)) return { ok: true, reason: 'match', message: null };
 
+  // Some of the typed name is on the card but not all of it: more likely a bad read than a
+  // wrong name, so ask for another photo. The ID is still not accepted.
+  if ([...first, ...last].some((t) => tokenInList(t, ocrTokens))) {
+    return { ok: false, reason: 'unreadable', message: NAME_PARTLY_READ_MSG };
+  }
   if (!extractedTokens.length) {
     return { ok: false, reason: 'unreadable', message: NAME_UNREADABLE_MSG };
   }

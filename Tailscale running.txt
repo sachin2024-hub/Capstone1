@@ -1,0 +1,10 @@
+
+-- reser tailscale
+
+tailscale funnel reset
+
+
+
+ -- Start
+
+tailscale funnel --bg 5000
