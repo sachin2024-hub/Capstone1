@@ -35,7 +35,7 @@ function splitType(type) {
   return { category: group.category, specific: specific || '' };
 }
 
-export default function IncidentStatusModal({ incident, responders = [], users = [], onClose, onUpdated, onShowMap, onTypeChanged }) {
+export default function IncidentStatusModal({ incident, responders = [], users = [], onClose, onUpdated, onShowMap }) {
   const currentStatus = incident?.incident_status || 'Pending';
   const dispatch = Array.isArray(incident?.dispatch) ? incident.dispatch[0] : incident?.dispatch;
   const responder = dispatch?.responders;
@@ -60,6 +60,7 @@ export default function IncidentStatusModal({ incident, responders = [], users =
     assignedResponderId ? String(assignedResponderId) : ''
   );
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
   const [showReporter, setShowReporter] = useState(false);
   const [viewPhoto, setViewPhoto] = useState('');
@@ -128,9 +129,9 @@ export default function IncidentStatusModal({ incident, responders = [], users =
       setStatus(startingStatus(nextReferralOnly, currentStatus, isOutside));
       if (!isAssigned) setResponderId('');
       setError('');
-      onTypeChanged?.(newType);
+      // Reload first, so the dropdowns don't flash the old type.
+      await onUpdated?.();
       setTypeDraft(null);
-      onUpdated?.();
     } catch (err) {
       setTypeError(err.message || 'Failed to change the type.');
     } finally {
@@ -145,6 +146,7 @@ export default function IncidentStatusModal({ incident, responders = [], users =
     }
 
     setSaving(true);
+    setSaved(false);
     setError('');
     try {
       let statusNow = currentStatus;
@@ -164,8 +166,15 @@ export default function IncidentStatusModal({ incident, responders = [], users =
           ...(message ? { admin_response: message } : {}),
         });
       }
-      onUpdated?.();
-      onClose();
+      await onUpdated?.();
+      // Resolved and Referred are final steps, so close. Otherwise stay open and show the new status.
+      if (['Resolved', 'Referred'].includes(status)) {
+        onClose();
+        return;
+      }
+      setAdminMessage('');
+      setCancelReason('');
+      setSaved(true);
     } catch (err) {
       setError(err.message || 'Failed to update status.');
     } finally {
@@ -357,7 +366,7 @@ export default function IncidentStatusModal({ incident, responders = [], users =
             <select
               className={styles.select}
               value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              onChange={(e) => { setStatus(e.target.value); setSaved(false); }}
               disabled={saving}
             >
               {availableStatuses.map((opt) => (
@@ -426,7 +435,7 @@ export default function IncidentStatusModal({ incident, responders = [], users =
             <textarea
               className={styles.reasonBox}
               value={adminMessage}
-              onChange={(e) => setAdminMessage(e.target.value)}
+              onChange={(e) => { setAdminMessage(e.target.value); setSaved(false); }}
               placeholder="Shown to the user on their phone, e.g. 'Please stay near the gate.'"
               maxLength={300}
               rows={2}
@@ -445,10 +454,11 @@ export default function IncidentStatusModal({ incident, responders = [], users =
             )}
 
             {error && <div className={styles.error}>{error}</div>}
+            {saved && <div className={styles.saved} role="status">✓ Status saved</div>}
 
             <div className={styles.actions}>
               <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={saving}>
-                Cancel
+                {saved ? 'Close' : 'Cancel'}
               </button>
               <button type="button" className={styles.saveBtn} onClick={handleSave} disabled={saving || savingType}>
                 {saving ? 'Saving...' : '💾 Save Status'}

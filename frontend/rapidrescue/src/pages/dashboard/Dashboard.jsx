@@ -237,7 +237,7 @@ function describeDateFilterBase(filter) {
   });
 }
 
-function DateRangeFilter({ value, onChange, years, showShift = false, allowMultiple = false }) {
+function DateRangeFilter({ value, onChange, years, showShift = false }) {
   const [open, setOpen] = useState(null);
   const boxRef = useRef(null);
   const monthName = new Date(value.year, value.month, 1).toLocaleDateString('en-US', { month: 'long' });
@@ -282,14 +282,15 @@ function DateRangeFilter({ value, onChange, years, showShift = false, allowMulti
     );
   const lastMonthLength = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
   const dayPresets = [
-    { label: 'Last 7 days', dates: lastDays(7) },
-    { label: 'Last 30 days', dates: lastDays(30) },
     {
       label: 'Last month',
       dates: Array.from({ length: lastMonthLength }, (_, i) =>
         toIsoDay(new Date(today.getFullYear(), today.getMonth() - 1, i + 1))
       ),
     },
+    { label: 'Last 30 days', dates: lastDays(30) },
+    // From the 1st of the current month up to today.
+    { label: 'This month', dates: lastDays(today.getDate()) },
   ];
 
   const applyPreset = (dates) => {
@@ -307,13 +308,6 @@ function DateRangeFilter({ value, onChange, years, showShift = false, allowMulti
 
   const pickDay = (iso) => {
     const isSelected = selectedDays.includes(iso);
-    if (!allowMultiple) {
-      // Clicking the already-selected day cancels it and goes back to the whole month.
-      if (isSelected) showWholeMonth();
-      else onChange({ ...value, mode: 'date', date: iso });
-      setOpen(null);
-      return;
-    }
     // Every click adds or removes one day; the calendar stays open for more.
     const dates = isSelected
       ? selectedDays.filter((day) => day !== iso)
@@ -407,16 +401,6 @@ function DateRangeFilter({ value, onChange, years, showShift = false, allowMulti
               >
                 {monthName}
               </strong>
-              <select
-                className={styles.datePickerYearSelect}
-                value={value.year}
-                aria-label="Select year"
-                onChange={(e) => viewMonth(Number(e.target.value), value.month)}
-              >
-                {years.map((year) => (
-                  <option key={year} value={year}>{year}</option>
-                ))}
-              </select>
               <button type="button" className={styles.datePickerNav} onClick={() => shiftMonth(1)} aria-label="Next month">›</button>
             </div>
             <div className={styles.datePickerWeek}>
@@ -428,15 +412,12 @@ function DateRangeFilter({ value, onChange, years, showShift = false, allowMulti
                 const iso = `${value.year}-${padDatePart(value.month + 1)}-${padDatePart(day)}`;
                 const isToday = sameCalendarDay(new Date(value.year, value.month, day), today);
                 const isSelected = selectedDays.includes(iso);
-                const removeHint = allowMultiple
-                  ? 'Click again to remove this day'
-                  : 'Click again to show the whole month';
                 return (
                   <button
                     key={iso}
                     type="button"
                     className={`${styles.datePickerDay} ${isToday ? styles.datePickerToday : ''} ${isSelected ? styles.datePickerDayActive : ''}`}
-                    title={isSelected ? removeHint : formatIsoDay(iso)}
+                    title={isSelected ? 'Click again to remove this day' : formatIsoDay(iso)}
                     aria-pressed={isSelected}
                     onClick={() => pickDay(iso)}
                   >
@@ -460,7 +441,7 @@ function DateRangeFilter({ value, onChange, years, showShift = false, allowMulti
                   <div style={{ opacity: 0.75, marginBottom: 6 }} aria-live="polite">
                     Showing {selectedDays.length === 1 ? 'only ' : ''}
                     <strong>{describePickedDays(selectedDays)}</strong>
-                    {allowMultiple && <><br />Click more days to add, click again to remove.</>}
+                    <br />Click more days to add, click again to remove.
                   </div>
                   <div className={styles.datePickerActions}>
                     <button
@@ -473,40 +454,33 @@ function DateRangeFilter({ value, onChange, years, showShift = false, allowMulti
                     >
                       ✕ Clear · show all of {monthName}
                     </button>
-                    {allowMultiple && (
-                      <button
-                        type="button"
-                        className={`${styles.datePickerYearBtn} ${styles.datePickerDayActive}`}
-                        onClick={() => setOpen(null)}
-                      >
-                        Done
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className={`${styles.datePickerYearBtn} ${styles.datePickerDayActive}`}
+                      onClick={() => setOpen(null)}
+                    >
+                      Done
+                    </button>
                   </div>
                 </>
               ) : (
                 <div style={{ opacity: 0.75 }}>
-                  Showing all of <strong>{monthName} {value.year}</strong>.{' '}
-                  {allowMultiple
-                    ? 'Click any days you want to see.'
-                    : 'Click a day to see that day only.'}
+                  Showing all of <strong>{monthName} {value.year}</strong>. Click any days you want to see.
                 </div>
               )}
             </div>
-            {allowMultiple && (
-              <div className={styles.datePickerPresets}>
-                {dayPresets.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    className={`${styles.datePickerYearBtn} ${selectedDays.join() === preset.dates.join() ? styles.datePickerDayActive : ''}`}
-                    onClick={() => applyPreset(preset.dates)}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className={styles.datePickerPresets}>
+              {dayPresets.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  className={`${styles.datePickerYearBtn} ${selectedDays.join() === preset.dates.join() ? styles.datePickerDayActive : ''}`}
+                  onClick={() => applyPreset(preset.dates)}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -3475,7 +3449,6 @@ export default function Dashboard() {
                 onChange={setAnalyticsDateFilter}
                 years={filterYears}
                 showShift
-                allowMultiple
               />
               <AccidentReport
                 incidents={incidents.filter((i) => matchesIncidentDateRange(i, analyticsDateFilter))}
@@ -3541,7 +3514,7 @@ export default function Dashboard() {
                 years={filterYears}
               />
 
-              {(['shift', 'custom'].includes(incidentDateFilter.mode) ||
+              {(incidentDateFilter.mode === 'shift' ||
                 ['morning', 'night'].includes(incidentDateFilter.shift)) && (
                 <p className={styles.carriedFilter}>
                   <span>
@@ -4259,15 +4232,16 @@ export default function Dashboard() {
 
       {editingIncident && (
         <IncidentStatusModal
-          incident={editingIncident}
+          // Latest copy from the list, so the open modal updates after saving.
+          incident={
+            incidents.find((i) => Number(i.incident_id) === Number(editingIncident.incident_id)) ||
+            editingIncident
+          }
           responders={responders}
           users={users}
           onClose={() => setEditingIncident(null)}
           onUpdated={fetchData}
           onShowMap={handleShowOnLiveMap}
-          onTypeChanged={(incidentType) =>
-            setEditingIncident((prev) => prev && { ...prev, incident_type: incidentType })
-          }
         />
       )}
 

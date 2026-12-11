@@ -8,3 +8,10 @@ tailscale funnel reset
  -- Start
 
 tailscale funnel --bg 5000
+
+
+
+
+para ma fix after balhin
+
+npx eas-cli update --channel preview --message "Fix server address"

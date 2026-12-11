@@ -9,7 +9,7 @@
  */
 
 /** Normal sends take a few seconds, so only a clearly longer gap counts as offline (shown to the second). */
-export const OFFLINE_DELAY_MS = 15_000;
+export const OFFLINE_DELAY_MS = 5_000;
 
 export function formatDelay(ms) {
   const total = Math.max(0, Math.round(ms / 1000));

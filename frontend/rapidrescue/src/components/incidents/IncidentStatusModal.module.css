@@ -570,3 +570,12 @@
   }
 }
 
+.saved {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #e8f5e9;
+  color: #1b5e20;
+  font-size: 13px;
+  font-weight: 700;
+}
